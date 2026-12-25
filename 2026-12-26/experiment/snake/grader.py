@@ -7,7 +7,7 @@ from pathlib import Path
 
 import snake_ai
 
-SIZE, GAMES, HUNGER, SECONDS = 12, 5, 288, 10
+SIZE, GAMES, MOVE_LIMIT, SECONDS = 12, 5, 3000, 10
 MOVES = {"U": (-1, 0), "D": (1, 0), "L": (0, -1), "R": (0, 1)}
 
 
@@ -20,7 +20,7 @@ def play(seed):
         return rng.choice([(r, c) for r in range(SIZE) for c in range(SIZE) if (r, c) not in body])
 
     apple = new_apple()
-    frames, hungry, spent = [[list(snake), apple]], 0, 0.0
+    frames, spent = [[list(snake), apple]], 0.0
     while True:
         start = time.perf_counter()
         try:
@@ -39,15 +39,14 @@ def play(seed):
         if head in body:
             return len(snake), "몸에 부딪힘", frames
         snake = [head] + body
-        hungry = 0 if eats else hungry + 1
         if len(snake) == SIZE * SIZE:
             frames.append([list(snake), head])
             return len(snake), "판을 가득 채움", frames
         if eats:
             apple = new_apple()
         frames.append([list(snake), apple])
-        if hungry >= HUNGER:
-            return len(snake), "사과를 오래 못 먹음", frames
+        if len(frames) > MOVE_LIMIT:
+            return len(snake), f"{MOVE_LIMIT}번 움직임", frames
 
 
 PAGE = """<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
