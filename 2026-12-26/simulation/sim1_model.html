@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>모델만 바꾸기</title>
+<style>
+:root{--ink:#1b1712;--wood:#e6bd72;--red:#a3200f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wood);color:var(--ink);font:17px/1.55 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:1180px;margin:auto;padding:20px 16px 40px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:0}p{margin:6px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;align-items:center}
+button{min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:8px;background:none;color:var(--ink);font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#go,button[aria-pressed=true]{background:var(--ink);color:#fff}
+#phase{font-weight:700;margin-left:auto}
+#ais{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:8px}
+.n{font-size:24px;font-weight:800;line-height:1.2}.sc{font-size:46px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.track{height:16px;background:#0002;border-radius:4px;margin-top:8px;overflow:hidden}.fill{height:100%;width:0;background:var(--red)}
+.t{font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;margin-top:8px}
+.lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.lv i{font-style:normal;text-align:center;border:2px dashed var(--ink);border-radius:6px;padding:4px 0;font-weight:700;font-size:15px;line-height:1.3}
+.lv .W{background:var(--ink);color:#fff;border-style:solid}.lv .L,.lv .D{background:#fff;border-style:solid}
+.r{font-weight:700;min-height:1.6em;margin-top:4px}
+#end{margin-top:22px;background:#fff;border-radius:10px;padding:16px 20px}#end[hidden]{display:none}#end b{font-size:20px}
+.src{font-size:15px;margin-top:18px}
+@media(max-width:760px){#ais{grid-template-columns:minmax(0,1fr)}.ai svg{max-width:340px}#phase{margin:0;width:100%}}
+</style></head><body><main>
+<h1>모델만 바꾸면 결과가 달라질까?</h1><p>effort는 셋 다 medium입니다. 모델만 다릅니다. 검은 돌은 Claude가 만든 오목 AI, 흰 돌은 상대 봇입니다. 한 판을 이기면 20점입니다.</p>
+<div class="bar"><button id="go">시작</button><button id="next">다음 판</button><button id="fast" aria-pressed="false">빠르게</button><span id="lvs" class="bar" style="margin:0"></span><span id="phase"></span></div>
+<div id="ais"></div>
+<div id="end" hidden><b>무엇을 알 수 있나</b><p>Sonnet과 Opus는 만점, Haiku는 80점입니다. Haiku의 AI는 가장 강한 Lv.5에게 졌습니다. Sonnet과 Opus는 점수가 같지만, Sonnet의 AI는 채점에 약 4분 46초, Opus의 AI는 약 33초가 걸렸습니다. 점수가 같아도 코드의 속도는 다를 수 있습니다.</p><p>설정마다 한 번의 결과입니다. 다시 하면 점수가 달라질 수 있어서, 이것만으로 "항상 이렇다"고 말할 수는 없습니다.</p></div>
+<p class="src">2026년 12월 25일에 실제로 실행한 기록의 재생입니다. 점수는 Claude가 처음 만든 코드를 한 번 채점한 결과입니다. 생각 시간은 첫 코드를 쓰기까지 걸린 시간이고, 보통 속도에서 15배 빠르게 보여 줍니다. Haiku medium은 데스크톱 앱에서, 나머지는 명령줄에서 실행해 시간은 대략만 비교할 수 있습니다.</p>
+</main><script>{
+const {ai,g}={"ai": [["HM", "Haiku 5.5", "medium", 83], ["SM1", "Sonnet 5.6", "medium", 37], ["OM1", "Opus 5.6", "medium", 63]], "g": {"HM": [["W", "5544463735284547653825"], ["W", "5565647354465645535257"], ["W", "5544463735455724565458596879644873822636632718341417656647388374534393"], ["W", "5566466457656763625447376879778735247674448494458558a3"], ["L", "5566466457656754473748457787494a766362362772"]], "SM1": [["W", "554445433533255415"], ["W", "556554665664535257"], ["W", "55444535535464467542658586976663676857844777273739485674342378"], ["W", "5566565775656467687787473746538642315452447434243548261762"], ["W", "55665657754839474567653585"]], "OM1": [["W", "5544353454636533456425"], ["W", "556564735384629544a5352671"], ["W", "5544354546245456343342644365522561705153417121313210622272"], ["W", "556657564667647345686535444742437585533186"], ["W", "556657564676456547869687444348"]]}},$=i=>document.getElementById(i),BOT=["랜덤 초보","4목 방어","3·4목 패턴","수읽기 2수","알파베타 고수"],R={W:"승리",L:"패배",D:"무승부"},MX=Math.max(...ai.map(a=>a[3]));
+const mv=(v,l)=>g[v][l][1].match(/../g).map(x=>[parseInt(x[0],16),parseInt(x[1],16)]);
+// lv: -1 = thinking phase; at: seconds or moves
+let lv=-1,at=0,started=false,seen=0,timer=0,fast=false,wait=0,solo=false;
+const grid=[...Array(11).keys()].map(i=>`<path d="M10 ${10+i*20}H210M${10+i*20} 10V210" stroke="#1b1712" stroke-width=".7"/>`).join("");
+$("ais").innerHTML=ai.map(([v,n,s])=>`<div class="ai" id="${v}"><div class="head"><div><div class="n">${n}</div>${s}</div><div class="sc"></div></div><div class="track"><div class="fill"></div></div><div class="t"></div><svg viewBox="0 0 220 220" role="img"></svg><div class="r"></div><div class="lv">${BOT.map(()=>"<i></i>").join("")}</div></div>`).join("");
+$("lvs").innerHTML=BOT.map((b,i)=>`<button data-l="${i}" title="${b}">Lv.${i+1}</button>`).join("");
+function five(m){const k=m.length,s=new Set(m.filter((_,i)=>i%2==(k-1)%2).map(String)),[r,c]=m[k-1];for(const[a,b]of[[0,1],[1,0],[1,1],[1,-1]]){const l=[[r,c]];for(const d of[1,-1])for(let j=1;s.has([r+a*d*j,c+b*d*j]+"");j++)l.push([r+a*d*j,c+b*d*j]);if(l.length>4)return l}return[]}
+const len=()=>lv<0?MX:Math.max(...ai.map(a=>mv(a[0],lv).length)),done=(v,l)=>l<seen||(l==lv&&at>=mv(v,l).length);
+function draw(){
+$("phase").textContent=!started?"누가 가장 높을지 먼저 예상해 보세요":lv<0?"코드를 쓰기 전 생각하는 중":`Lv.${lv+1} ${BOT[lv]} 봇과 대결, ${at}수`;
+$("go").textContent=timer?"멈춤":!started?"시작":ended()?"처음부터":"계속";
+[...$("lvs").children].forEach((b,i)=>b.setAttribute("aria-pressed",i==lv));
+for(const[v,,,sec]of ai){const e=$(v),q=s=>e.querySelector(s),th=lv<0?Math.min(at,sec):sec;
+q(".fill").style.width=(started?th/MX*100:0)+"%";q(".t").textContent=!started?"생각 시간 ?":`생각 시간 ${Math.floor(th)}초`+(lv<0&&at>=sec?" (코드 완성)":"");
+q(".sc").textContent=!started||(lv<0&&!seen)?"?":BOT.reduce((s,_,l)=>s+(done(v,l)&&g[v][l][0]=="W"?20:0),0);
+e.querySelectorAll(".lv i").forEach((c,l)=>{const ok=started&&done(v,l),r=g[v][l][0];c.className=ok?r:"";c.innerHTML=`${l+1}<br>${ok?{W:"승",L:"패",D:"무"}[r]:"?"}`});
+const m=lv<0?[]:mv(v,lv),k=Math.min(at,m.length),fin=lv>=0&&k==m.length,r=lv<0?"":g[v][lv][0],w=fin&&r!="D"?five(m):[];
+q(".r").textContent=fin?`${R[r]} (${m.length}수)`:"";q("svg").setAttribute("aria-label",fin?R[r]:k+"수");
+q("svg").innerHTML=`<rect width="220" height="220" rx="4" fill="#f6deaa"/>${grid}`+m.slice(0,k).map(([a,b],i)=>`<circle cx="${10+b*20}" cy="${10+a*20}" r="9" fill="${i%2?"#fff":"#141414"}" stroke="#141414"/>`).join("")+(k&&!fin?`<circle cx="${10+m[k-1][1]*20}" cy="${10+m[k-1][0]*20}" r="3.5" fill="#d8321a"/>`:"")+w.map(([a,b])=>`<circle cx="${10+b*20}" cy="${10+a*20}" r="9" fill="none" stroke="#d8321a" stroke-width="3.5"/>`).join("")}
+$("end").hidden=!ended()}
+const ended=()=>seen>=5;
+function stop(){clearTimeout(timer);timer=0}
+function tick(){const n=len();
+if(at<n){at=lv<0?Math.min(n,at+(fast?6:1.5)):at+1;if(lv>=0&&at>=n)seen=Math.max(seen,lv+1);draw();timer=setTimeout(tick,at>=n?(fast?700:1800):lv<0?100:fast?45:n>60?150:350);if(at>=n&&(solo||lv==4)){stop();solo=false;draw()}}
+else{lv++;at=0;draw();timer=setTimeout(tick,300)}}
+function play(){started=true;timer=setTimeout(tick,50);draw()}
+$("go").onclick=()=>{if(timer){stop();draw();return}if(ended()){lv=-1;at=0;seen=0;solo=false}play()};
+$("next").onclick=()=>{stop();started=true;solo=false;if(lv>=0)seen=Math.max(seen,lv+1);if(lv<4){lv++;at=0;play()}else{at=len();draw()}};
+$("fast").onclick=()=>{fast=!fast;$("fast").setAttribute("aria-pressed",fast)};
+$("lvs").onclick=e=>{const b=e.target.closest("button");if(!b)return;stop();lv=+b.dataset.l;seen=Math.max(seen,lv);at=0;solo=seen>=5;play()};
+draw();
+}</script></body></html>
