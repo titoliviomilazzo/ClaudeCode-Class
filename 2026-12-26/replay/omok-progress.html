@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오목 AI 점수가 오르는 과정</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#f6f3ec;color:#2b2520;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:1240px;margin:0 auto}
+h1{font-size:26px;margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.gap{flex:1}
+button{font:inherit;font-size:15px;font-weight:700;padding:9px 14px;border:1px solid #b9ab98;border-radius:8px;background:#fff;color:#2b2520;cursor:pointer}
+button:hover{background:#efe8db}button:focus-visible{outline:3px solid #2f6f8f;outline-offset:2px}
+button[aria-pressed=true]{background:#2b2520;color:#fff;border-color:#2b2520}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:16px}
+.score{font-size:64px;font-weight:800;line-height:1;min-width:250px}.score small{font-size:20px;color:#665c52}
+.what{flex:1;min-width:260px}.what b{font-size:19px}.what p{margin:4px 0 0;font-size:16px;line-height:1.5;color:#4d443b}
+.track{height:16px;background:#e4dccd;border-radius:8px;overflow:hidden;margin-bottom:18px}
+.track div{height:100%;width:0;background:#2c7a48;transition:width .4s}
+.boards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.boards{grid-template-columns:repeat(2,minmax(0,1fr))}body{padding:16px}}
+.b{background:#fff;border:3px solid #ddd2c1;border-radius:10px;padding:10px}
+.b.W{border-color:#2c7a48}.b.L{border-color:#c0402c}.b.D{border-color:#c79a1b}
+.b h2{font-size:15px;margin:0 0 8px}canvas{width:100%;display:block;border-radius:4px}
+.r{font-size:15px;font-weight:700;margin-top:8px;min-height:22px}
+.note{margin-top:18px;font-size:14px;color:#665c52;line-height:1.6}
+@media(prefers-reduced-motion:reduce){.track div{transition:none}}
+</style></head><body><main>
+<h1>오목 AI의 점수가 오르는 과정</h1>
+<div class="bar" id="bar"></div>
+<div class="top"><div class="score"><span id="score">0</span><small> / 100점</small></div><div class="what"><b id="name"></b><p id="desc"></p></div></div>
+<div class="track"><div id="fill"></div></div>
+<div class="boards" id="boards"></div>
+<p class="note">검은 돌이 우리 AI, 흰 돌이 상대 봇입니다. 이길 때마다 20점이 오르고, 지거나 비기면 0점입니다. Claude가 채점한 버전마다 다섯 대국을 다시 두어 기록한 화면이며, 모든 대국을 동시에 보여 줍니다.</p>
+</main><script>
+const G={"H1": [["W", "5544463735284547653825"], ["W", "5565647354465645535257"], ["W", "5544463735455724565458596879644873822636632718341417656647388374534393"], ["W", "5566466457656763625447376879778735247674448494458558a3"], ["L", "5566466457656754473748457787494a766362362772"]], "S": [["W", "554445435464653656634653352725"], ["W", "55655466646756464544535257"], ["L", "55444535545346261762"], ["L", "55665657657546844893"], ["L", "55665657657546844893"]], "H2": [["W", "55445645466564375466534852"], ["W", "5565647354465645535257"], ["D", "55445654644645653423436725165335637342755261748541303262312022125121332457130295a584a658768683878877a4a3a7a8106859666993a2949296977914483836264915474a785a3a6a7a03048982272872718191401719391101291805990607605008988a2a1aa9a0099a708000370a90a1aa"], ["W", "5566456564465657677854753423442474"], ["W", "5566456564674673474837284443543436632718170757"]], "O": [["W", "554435344564252415"], ["W", "5565445647746684332277"], ["W", "554435454624545634334342155160253764482628193836180858"], ["W", "5566575646676473456865354447283742437585533186"], ["W", "556657564676476745869685444348"]]},N=11;
+const RUNS={Opus:[['S','시작 코드','주변에 돌이 많은 칸을 고릅니다.'],['O','Opus 5.6 low, 1차 채점','5칸 단위로 형세를 평가하고, 여러 수 앞을 내다봅니다.']],
+Haiku:[['S','시작 코드','주변에 돌이 많은 칸을 고릅니다.'],['H1','Haiku 5.5 medium, 1차 채점','3수 앞을 내다봅니다. Lv.5에게 졌습니다.'],['H2','Haiku 5.5 medium, 2차 채점','4수 앞을 내다봅니다. Lv.5는 이겼지만 이번에는 Lv.3과 비겼습니다.']]};
+const LV=['랜덤 초보','4목 방어','3·4목 패턴','수읽기 2수','알파베타 고수'],R={W:'승리 +20점',L:'패배',D:'무승부'};
+const $=i=>document.getElementById(i);let run='Haiku',st=0,step=0,timer=null,hold=null;
+function btn(t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;$('bar').append(b);return b}
+const rb={};for(const k in RUNS)rb[k]=btn(k+' 과정',()=>{run=k;go(0,true)});
+const g=()=>{const s=document.createElement('span');s.className='gap';$('bar').append(s)};g();
+const sb=[0,1,2].map(i=>btn('',()=>go(i,true)));g();
+const play=btn('재생',()=>timer||hold?stop():resume());btn('결과 보기',()=>{stop();step=max();draw()});
+const B=LV.map((n,i)=>{const d=document.createElement('section');d.innerHTML=`<h2>Lv.${i+1} ${n}</h2><canvas width="440" height="440"></canvas><div class="r"></div>`;$('boards').append(d);return d});
+const cur=()=>G[RUNS[run][st][0]],max=()=>Math.max(...cur().map(x=>x[1].length/2));
+function stop(){clearTimeout(timer);clearTimeout(hold);timer=hold=null;play.textContent='재생'}
+function tick(){timer=null;if(step<max()){step++;draw();timer=setTimeout(tick,step>40?70:380)}
+else if(st<RUNS[run].length-1)hold=setTimeout(()=>{hold=null;go(st+1,true)},2500);else stop()}
+function resume(){if(step>=max()){if(st<RUNS[run].length-1)st++;else st=0;step=0}play.textContent='멈춤';draw();timer=setTimeout(tick,400)}
+function go(i,p){stop();st=i;step=0;draw();if(p)resume()}
+function win(s){const b={},m=s.match(/../g).map(q=>[parseInt(q[0],11),parseInt(q[1],11)]);m.forEach((p,i)=>b[p]=i%2);const e=m[m.length-1],t=(m.length-1)%2;
+for(const[a,c]of[[0,1],[1,0],[1,1],[1,-1]]){const l=[e];for(const z of[1,-1]){let q=[e[0]+a*z,e[1]+c*z];while(b[q]===t){z>0?l.push(q):l.unshift(q);q=[q[0]+a*z,q[1]+c*z]}}if(l.length>=5)return[l[0],l[l.length-1]]}}
+function draw(){let score=0;const S=RUNS[run];for(const k in rb)rb[k].setAttribute('aria-pressed',k===run);
+sb.forEach((b,i)=>{b.hidden=!S[i];b.textContent=i?i+'차 채점':'시작';b.setAttribute('aria-pressed',i===st)});
+$('name').textContent=S[st][1];$('desc').textContent=S[st][2];
+cur().forEach(([r,s],i)=>{const n=s.length/2,k=Math.min(step,n),done=k===n;if(done&&r==='W')score+=20;
+B[i].className='b '+(done?r:'');B[i].querySelector('.r').textContent=done?`${R[r]} (${n}수)`:k+'수째';
+const x=B[i].querySelector('canvas').getContext('2d'),P=26,C=(440-2*P)/(N-1),at=v=>P+v*C;x.fillStyle='#dcae72';x.fillRect(0,0,440,440);x.strokeStyle='#5a4022';x.lineWidth=1.5;
+for(let j=0;j<N;j++){x.beginPath();x.moveTo(P,at(j));x.lineTo(440-P,at(j));x.moveTo(at(j),P);x.lineTo(at(j),440-P);x.stroke()}
+for(let j=0;j<k;j++){const a=parseInt(s[2*j],11),c=parseInt(s[2*j+1],11),l=j===k-1;x.beginPath();x.arc(at(c),at(a),C*.43,0,7);x.fillStyle=j%2?'#fff':'#1d1b1a';x.fill();x.lineWidth=l?5:1.5;x.strokeStyle=l?'#d33a22':'#1d1b1a';x.stroke()}
+if(done&&r!=='D'){const w=win(s);if(w){x.strokeStyle=r==='W'?'#35c26a':'#d33a22';x.lineWidth=8;x.lineCap='round';x.beginPath();x.moveTo(at(w[0][1]),at(w[0][0]));x.lineTo(at(w[1][1]),at(w[1][0]));x.stroke()}}});
+$('score').textContent=score;$('fill').style.width=score+'%'}
+draw();
+</script></body></html>
