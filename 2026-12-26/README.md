@@ -100,6 +100,8 @@ grader.py는 고치지 마.
 
 **나의 규칙**: [모델과 effort 고르기](MODEL_GUIDE.md)를 읽고, 내 숫자를 근거로 한 줄을 써서 `PLAN.md`에 넣고 커밋합니다.
 
+수업 슬라이드는 [AI 모델과 effort 선택 가이드 (PDF)](AI_%EB%AA%A8%EB%8D%B8%EA%B3%BC_effort_%EC%84%A0%ED%83%9D_%EA%B0%80%EC%9D%B4%EB%93%9C.pdf)에서 볼 수 있습니다.
+
 > 나는 ______ 같은 일에는 ______ 모델과 ______ effort를 쓴다. 왜냐하면 ______.
 
 ## 집 과제 (15분)
