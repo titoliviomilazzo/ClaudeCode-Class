@@ -10,6 +10,10 @@
 
 지난 시간에 한 창고지기 자료는 [sokoban-starter](https://github.com/titoliviomilazzo/sokoban-starter)에 있습니다.
 
+## 대회 안내
+
+[참가해 볼 만한 대회 2개](CONTESTS.md)의 모집 요강과 일정입니다. 가장 빠른 마감은 **2026-12-30**입니다.
+
 ## 처음 한 번만: 내 저장소로 가져오기
 
 1. 이 페이지 오른쪽 위의 **Fork**를 누르고 **Create fork**를 누릅니다.
