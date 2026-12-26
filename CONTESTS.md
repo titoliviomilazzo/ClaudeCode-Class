@@ -7,6 +7,16 @@
 | [Fireside Young Builders 1기](https://firesideonepercent.com/program) | **2026-12-30 (수)** | 2008~2013년생 | 무료 | 개인 또는 3명까지 팀 |
 | [제6회 WONDERCHILD 창의발명대회](https://wonderchild.co.kr/) | **2027-01-14 (목)** | 유치원, 초·중·고 학생 | 중·고등 3만 원, 유치원·초등 2만 원 | 개인만 |
 
+## 주제 고르기
+
+[대회 주제 고르기](contest/decision-tree.html)는 누군가 겪은 어려움에서 시작해 관문 5개로 주제를 정하는 화면입니다.
+
+1. **Sync fork**와 `git pull`로 새 자료를 받습니다.
+2. 내 컴퓨터의 `ClaudeCode-Class/contest` 폴더에서 `decision-tree.html`을 두 번 눌러 엽니다.
+3. 처음이라면 맨 아래의 **가상 예시로 먼저 해 보기**를 누릅니다.
+
+쓴 내용은 내 컴퓨터의 브라우저에만 저장됩니다. 마지막에 받는 `PLAN.md`는 공개 저장소에 올리지 않습니다.
+
 ## 1. Fireside Young Builders 1기
 
 AI로 직접 만든 것을 보여 주고, 24시간 온라인 해커톤에 도전하는 프로그램입니다. 최종 10명(개인 또는 팀)을 뽑아 3개월 동안 멘토링과 최대 250만 원의 개발비를 지원합니다.
